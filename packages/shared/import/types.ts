@@ -25,7 +25,14 @@ export type ImportRow = {
   sourceExternalId?: string;
 };
 
-export type DetectedFormat = "strong" | "hevy" | "liftledger" | "mapmyfitness" | "unknown";
+export type DetectedFormat =
+  | "strong"
+  | "hevy"
+  | "liftledger"
+  | "mapmyfitness"
+  | "strava"
+  | "garmin"
+  | "unknown";
 
 export type ColumnMapping = {
   date: string;

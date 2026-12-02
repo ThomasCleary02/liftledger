@@ -5,11 +5,18 @@ import { createDay, getDayByDate, updateDay } from "./firestore/days";
 
 export type CommitMode = "merge" | "skipExisting";
 
+export type CommitOptions = {
+  mode?: CommitMode;
+  /** Drop existing cardio on imported days and use the file’s cardio instead. */
+  replaceCardio?: boolean;
+};
+
 export type CommitResult = {
   created: number;
   merged: number;
   skipped: number;
   skippedDuplicates: number;
+  replacedCardio: number;
   importId: string;
   failed: number;
 };
@@ -33,6 +40,16 @@ function tagExercises(exercises: Exercise[], importId: string): Exercise[] {
   }));
 }
 
+function resolveOptions(modeOrOptions: CommitMode | CommitOptions): Required<CommitOptions> {
+  if (typeof modeOrOptions === "string") {
+    return { mode: modeOrOptions, replaceCardio: false };
+  }
+  return {
+    mode: modeOrOptions.mode || "merge",
+    replaceCardio: Boolean(modeOrOptions.replaceCardio),
+  };
+}
+
 export async function mergeExercisesOntoDay(date: string, exercises: Exercise[], notes?: string): Promise<void> {
   const existing = await getDayByDate(date);
   if (existing) {
@@ -49,15 +66,17 @@ export async function mergeExercisesOntoDay(date: string, exercises: Exercise[],
 
 export async function commitImportedDays(
   days: ImportedDay[],
-  mode: CommitMode,
+  modeOrOptions: CommitMode | CommitOptions = "merge",
   onProgress?: (done: number, total: number) => void
 ): Promise<CommitResult> {
+  const { mode, replaceCardio } = resolveOptions(modeOrOptions);
   const importId = `imp_${Date.now()}`;
   const result: CommitResult = {
     created: 0,
     merged: 0,
     skipped: 0,
     skippedDuplicates: 0,
+    replacedCardio: 0,
     importId,
     failed: 0,
   };
@@ -76,10 +95,11 @@ export async function commitImportedDays(
           const emptyShell = existing.exercises.length === 0;
           let exercises = existing.exercises;
           if (!imported.isRestDay) {
-            const merged = mergeExercisesSkippingImportIds(existing.exercises, tagged);
+            const merged = mergeExercisesSkippingImportIds(existing.exercises, tagged, { replaceCardio });
             exercises = merged.exercises;
             result.skippedDuplicates += merged.skippedDuplicates;
-            if (merged.added === 0 && tagged.length > 0) {
+            result.replacedCardio += merged.replacedCardio;
+            if (merged.added === 0 && merged.replacedCardio === 0 && tagged.length > 0) {
               result.skipped += 1;
               done += 1;
               onProgress?.(done, days.length);

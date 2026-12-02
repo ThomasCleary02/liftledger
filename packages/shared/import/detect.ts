@@ -1,5 +1,7 @@
 import { headerUnit, normalizeHeader } from "./csv";
+import { isGarminHeaders } from "./garmin";
 import { isMapMyFitnessHeaders } from "./mapmyfitness";
+import { isStravaHeaders } from "./strava";
 import type { DetectedFormat, DistanceUnit, WeightUnit } from "./types";
 
 export function detectFormat(headers: string[]): DetectedFormat {
@@ -7,6 +9,8 @@ export function detectFormat(headers: string[]): DetectedFormat {
   const has = (name: string) => n.includes(name);
   if (has("restday") || (has("modality") && has("exercise") && has("date"))) return "liftledger";
   if (isMapMyFitnessHeaders(headers)) return "mapmyfitness";
+  if (isStravaHeaders(headers)) return "strava";
+  if (isGarminHeaders(headers)) return "garmin";
   if (has("exercise name") && (has("set order") || has("workout name"))) return "strong";
   if (has("exercise title") || has("weight kg") || has("start time")) return "hevy";
   return "unknown";

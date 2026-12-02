@@ -19,12 +19,19 @@ Run and walk stay **separate** (no PR merge). Re-import / re-sync skips matching
 
 ## Phase A — Historical CSV
 
-1. Export: [MapMyFitness CSV](https://www.mapmyfitness.com/workout/export/csv).
+1. Export: [MapMyFitness CSV](https://www.mapmyfitness.com/workout/export/csv) (Walk/Run/Ride share this).
 2. In the PWA: **Settings → Import → File**, upload the CSV.
-3. Format auto-detects as **mapmyfitness**. Preview, then commit (merge).
-4. Re-uploading the same file should add **0** new rows (dedup by `mapmy:` id).
+3. Format auto-detects as **mapmyfitness**. Preview, then commit (merge). Optional: **Replace existing cardio on these days** to overwrite older rounded times.
+4. Re-uploading the same file should add **0** new rows (dedup by `mapmy:` id) unless replace is on.
 
-Parsers: [`packages/shared/import/mapmyfitness.ts`](../packages/shared/import/mapmyfitness.ts).
+Also auto-detected:
+
+| Source | File | Notes |
+|--------|------|--------|
+| Strava | Account bulk zip → `activities.csv` | Distance is **meters**; prefers Moving Time |
+| Garmin Connect | Activities → Export CSV | Distance often unlabeled — confirm km vs mi |
+
+Parsers: [`mapmyfitness.ts`](../packages/shared/import/mapmyfitness.ts), [`strava.ts`](../packages/shared/import/strava.ts), [`garmin.ts`](../packages/shared/import/garmin.ts).
 
 ## Phase B — Firebase Function
 

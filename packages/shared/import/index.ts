@@ -6,3 +6,5 @@ export * from "./parseFile";
 export * from "./toDays";
 export * from "./paste";
 export * from "./mapmyfitness";
+export * from "./strava";
+export * from "./garmin";

@@ -1,6 +1,8 @@
 import { inferDateOrder, parseCsv, parseDateCell, parseNumber, pick, rowsToObjects, type DateOrder } from "./csv";
 import { detectFormat, guessDistanceUnit, guessWeightUnit } from "./detect";
+import { parseGarminRecord } from "./garmin";
 import { parseMapMyFitnessRecord } from "./mapmyfitness";
+import { parseStravaRecord } from "./strava";
 import { distanceToMiles, durationSeconds, recordsToRows, parseStrongLike, weightToLbs, type ParseUnits } from "./rows";
 import type { ColumnMapping, DetectedFormat, ImportPreview, ImportRow, WeightUnit } from "./types";
 
@@ -62,6 +64,37 @@ export function parseImportFile(text: string, overrides?: ParseOverrides): Impor
       ),
       records
     );
+  }
+  if (format === "strava") {
+    return withInferredOrder(
+      recordsToRows(
+        records,
+        (record, units) => parseStravaRecord(record, units.dateOrder),
+        headers,
+        "strava",
+        unitsOverride
+      ),
+      records
+    );
+  }
+  if (format === "garmin") {
+    const preview = withInferredOrder(
+      recordsToRows(
+        records,
+        (record, units) => parseGarminRecord(record, units.dateOrder, units.distance),
+        headers,
+        "garmin",
+        unitsOverride
+      ),
+      records
+    );
+    if (!headers.some((h) => /\(km\)|\(mi\)|miles?/i.test(h))) {
+      preview.warnings = [
+        ...preview.warnings,
+        "Garmin distance unit isn’t labeled — confirm km vs mi if paces look off.",
+      ];
+    }
+    return preview;
   }
   return {
     format: "unknown",

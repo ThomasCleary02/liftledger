@@ -4,11 +4,19 @@ import { distanceToMiles, durationSeconds } from "./rows";
 import { externalImportId, mapActivityToType, cardioDisplayName } from "../integrations/healthIngest";
 import type { ImportRow } from "./types";
 
-/** MapMyFitness workout CSV export (summary rows, not GPS). */
+/**
+ * MapMyFitness / MapMyWalk / MapMyRun / MapMyRide workout CSV
+ * (web export summary rows, not GPS tracks).
+ */
 export function isMapMyFitnessHeaders(headers: string[]): boolean {
   const n = headers.map((h) => h.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim());
   const has = (part: string) => n.some((h) => h.includes(part));
-  return has("activity type") && (has("workout date") || has("date submitted")) && (has("distance") || has("workout time"));
+  // "Workout Date" / "Date Submitted" distinguish MapMy from Garmin's plain "Date".
+  return (
+    has("activity type") &&
+    (has("workout date") || has("date submitted") || has("workout_date")) &&
+    (has("distance") || has("workout time") || has("workout_time"))
+  );
 }
 
 function parsePaceToSecondsPerMile(raw: string, distanceMiles: number, durationSec: number): number | undefined {

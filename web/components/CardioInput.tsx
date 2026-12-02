@@ -84,18 +84,19 @@ export default function CardioInput({
         <div className="flex items-center">
           <input
             type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
+            inputMode="decimal"
+            pattern="[0-9.]*"
             className="min-h-[48px] flex-1 rounded-lg bg-gray-100 px-3 py-3 text-base tabular-nums text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:bg-white focus:ring-2 focus:ring-brand"
             value={data.duration}
             onChange={(e) =>
-              onDataChange({ ...data, duration: sanitizeValue(e.target.value, false) })
+              onDataChange({ ...data, duration: sanitizeValue(e.target.value, true) })
             }
-            placeholder="30"
+            placeholder="32.5"
             aria-label="Duration in minutes"
           />
           <span className="ml-3 w-20 font-medium text-gray-600">minutes</span>
         </div>
+        <p className="mt-1 text-xs text-gray-500">Decimals OK — e.g. 32.5 for 32m 30s</p>
       </div>
 
       {stepsFocused ? (

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardioMinutesToSeconds,
   formatCardioDuration,
+  formatCardioDurationInput,
   formatDistance,
   formatGroupedNumber,
   formatPace,
@@ -51,8 +53,10 @@ describe("units", () => {
     expect(formatDistance(1, "imperial")).toBe("1.00 mi");
     expect(formatDistance(1, "metric")).toBe("1.61 km");
     expect(formatCardioDuration(0)).toBe("0m");
-    expect(formatCardioDuration(90)).toBe("2m");
+    expect(formatCardioDuration(90)).toBe("1m 30s");
     expect(formatCardioDuration(3660)).toBe("1h 1m");
+    expect(formatCardioDurationInput(1950)).toBe("32.5");
+    expect(cardioMinutesToSeconds(32.5)).toBe(1950);
     expect(formatPace(480, "imperial")).toBe("8:00/mi");
     expect(formatSpeed(6, "imperial")).toBe("6.0 mph");
     expect(getWeightUnit("metric")).toBe("kg");

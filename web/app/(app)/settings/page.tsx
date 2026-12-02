@@ -57,6 +57,9 @@ import CardioInput, { CardioData } from "../../../components/CardioInput";
 import {
   formatWeightInput,
   formatDistanceInput,
+  formatCardioDurationInput,
+  parseCardioDurationMinutes,
+  cardioMinutesToSeconds,
   toStoredWeight,
   toStoredDistance,
 } from "../../../lib/utils/units";
@@ -1139,7 +1142,7 @@ function TemplateEditorModal({
     } else if (ex.modality === "cardio") {
       setCardioActivityType(resolveCardioActivityType(ex.cardioData?.activityType, ex.name, ex.exerciseId));
       setCardioData({
-        duration: ex.cardioData ? String(Math.round(ex.cardioData.duration / 60)) : "30",
+        duration: ex.cardioData ? formatCardioDurationInput(ex.cardioData.duration) : "30",
         distance: ex.cardioData?.distance != null ? formatDistanceInput(ex.cardioData.distance, units) : "",
         steps: ex.cardioData?.steps != null ? String(ex.cardioData.steps) : "",
       });
@@ -1159,8 +1162,9 @@ function TemplateEditorModal({
     let exercise: Exercise;
 
     if (selectedExercise.modality === "cardio") {
-      const durationMinutes = Number(cardioData.duration);
-      const duration = durationMinutes * 60;
+      const durationMinutes = parseCardioDurationMinutes(cardioData.duration);
+      if (durationMinutes == null) return;
+      const duration = cardioMinutesToSeconds(durationMinutes);
       const distanceDisplay = cardioData.distance ? Number(cardioData.distance) : undefined;
       const stepsCount = cardioData.steps ? Number(cardioData.steps) : undefined;
 

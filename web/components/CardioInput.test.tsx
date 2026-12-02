@@ -21,8 +21,8 @@ describe("CardioInput", () => {
         onActivityTypeChange={onActivityTypeChange}
       />
     );
-    fireEvent.change(screen.getByLabelText("Duration in minutes"), { target: { value: "45min" } });
-    expect(onDataChange).toHaveBeenCalledWith({ duration: "45", distance: "3" });
+    fireEvent.change(screen.getByLabelText("Duration in minutes"), { target: { value: "45.5min" } });
+    expect(onDataChange).toHaveBeenCalledWith({ duration: "45.5", distance: "3" });
     fireEvent.change(screen.getByLabelText("Distance"), { target: { value: "3.10.2" } });
     expect(onDataChange).toHaveBeenCalledWith({ duration: "30", distance: "3.102" });
     fireEvent.click(screen.getByRole("button", { name: "Bike" }));

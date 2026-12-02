@@ -30,7 +30,7 @@ import DayOverview from "../../../../components/DayOverview";
 import { BodyweightCard } from "../../../../components/BodyweightCard";
 import { Trash2, Dumbbell, Heart, Activity, Pencil, Plus, Moon, FileText, Link2, Unlink, MoreHorizontal, Bandage, History } from "lucide-react";
 import { usePreferences } from "../../../../lib/hooks/usePreferences";
-import { formatWeight, formatDistance, formatCardioDuration, formatPace, formatPaceAsSpeed, formatWeightInput, formatDistanceInput, toStoredWeight, toStoredDistance } from "../../../../lib/utils/units";
+import { formatWeight, formatDistance, formatCardioDuration, formatCardioDurationInput, parseCardioDurationMinutes, cardioMinutesToSeconds, formatPace, formatPaceAsSpeed, formatWeightInput, formatDistanceInput, toStoredWeight, toStoredDistance } from "../../../../lib/utils/units";
 import { syncEarnedAchievements } from "../../../../lib/publishAchievements";
 import { notifyMedalUnlocks } from "../../../../lib/notifyMedalUnlocks";
 import { toast } from "../../../../lib/toast";
@@ -729,7 +729,7 @@ export default function DayView() {
     } else if (ex.modality === "cardio") {
       setCardioActivityType(resolveCardioActivityType(ex.cardioData?.activityType, ex.name, ex.exerciseId));
       setCardioData({
-        duration: ex.cardioData ? String(Math.round(ex.cardioData.duration / 60)) : "",
+        duration: ex.cardioData ? formatCardioDurationInput(ex.cardioData.duration) : "",
         distance: ex.cardioData?.distance != null ? formatDistanceInput(ex.cardioData.distance, units) : "",
         steps: ex.cardioData?.steps != null ? String(ex.cardioData.steps) : "",
       });
@@ -799,11 +799,11 @@ export default function DayView() {
     let exercise: Exercise;
 
     if (target.modality === "cardio") {
-      const durationMinutes = Number(cardioSource.duration);
-      const duration = durationMinutes * 60;
+      const durationMinutes = parseCardioDurationMinutes(cardioSource.duration);
+      const duration = durationMinutes != null ? cardioMinutesToSeconds(durationMinutes) : 0;
       const distanceDisplay = cardioSource.distance ? Number(cardioSource.distance) : undefined;
 
-      if (!isFinite(durationMinutes) || durationMinutes <= 0) {
+      if (durationMinutes == null || duration <= 0) {
         if (!silent) toast.error("Duration must be a positive number of minutes.");
         return;
       }
@@ -1070,7 +1070,7 @@ export default function DayView() {
       const nextCardio: CardioData =
         lastExercise?.modality === "cardio" && lastExercise.cardioData
           ? {
-              duration: String(Math.round(lastExercise.cardioData.duration / 60)),
+              duration: formatCardioDurationInput(lastExercise.cardioData.duration),
               distance: lastExercise.cardioData.distance
                 ? formatDistanceInput(lastExercise.cardioData.distance, units)
                 : "",

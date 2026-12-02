@@ -55,6 +55,7 @@ export default function ImportSettings() {
   const [dateOrder, setDateOrder] = useState<DateOrder>("mdy");
   const [unitsConfirmed, setUnitsConfirmed] = useState(false);
   const [mode, setMode] = useState<CommitMode>("merge");
+  const [replaceCardio, setReplaceCardio] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [pasteText, setPasteText] = useState("");
@@ -165,15 +166,22 @@ export default function ImportSettings() {
     }
     setBusy(true);
     try {
-      const result = await commitImportedDays(days, mode, (done, total) => {
-        setProgress(`Saving ${done} of ${total} days…`);
-      });
+      const result = await commitImportedDays(
+        days,
+        { mode, replaceCardio: mode === "merge" && replaceCardio },
+        (done, total) => {
+          setProgress(`Saving ${done} of ${total} days…`);
+        }
+      );
       const failedNote = result.failed ? ` ${result.failed} day${result.failed === 1 ? "" : "s"} failed.` : "";
       const dupNote = result.skippedDuplicates
         ? ` ${result.skippedDuplicates} duplicate exercise${result.skippedDuplicates === 1 ? "" : "s"} skipped.`
         : "";
+      const replaceNote = result.replacedCardio
+        ? ` Replaced ${result.replacedCardio} existing cardio entr${result.replacedCardio === 1 ? "y" : "ies"}.`
+        : "";
       toast.success(
-        `Imported ${result.created} new day${result.created === 1 ? "" : "s"}, merged ${result.merged}, skipped ${result.skipped}.${dupNote}${failedNote}`
+        `Imported ${result.created} new day${result.created === 1 ? "" : "s"}, merged ${result.merged}, skipped ${result.skipped}.${replaceNote}${dupNote}${failedNote}`
       );
       const latest = await accountService.getLastImport();
       setLastImport(latest);
@@ -249,7 +257,9 @@ export default function ImportSettings() {
             </button>
             <p className="kicker mb-1">Import</p>
             <h1 className="mb-2 text-2xl font-semibold text-gray-900 md:text-3xl">Import</h1>
-            <p className="text-sm text-gray-500">Bring Strong, Hevy, MapMyFitness, or spreadsheet logs into LiftLedger</p>
+            <p className="text-sm text-gray-500">
+              Strong, Hevy, MapMyFitness, Strava, Garmin Connect, or a mapped spreadsheet
+            </p>
           </div>
           <div className="mx-auto mt-4 flex max-w-4xl gap-2">
             {(["file", "paste", "programs"] as Tab[]).map((item) => (
@@ -290,7 +300,8 @@ export default function ImportSettings() {
             <>
               <section className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
                 <p className="mb-3 text-sm text-gray-600">
-                  Export CSV from Strong, Hevy, or MapMyFitness, or upload a LiftLedger export. Parsing stays on this device.
+                  Export CSV from Strong, Hevy, MapMyFitness, Strava (`activities.csv`), or Garmin Connect, or upload a
+                  LiftLedger export. Parsing stays on this device.
                 </p>
                 <input
                   type="file"
@@ -483,9 +494,31 @@ export default function ImportSettings() {
                         <input
                           type="radio"
                           checked={mode === "skipExisting"}
-                          onChange={() => setMode("skipExisting")}
+                          onChange={() => {
+                            setMode("skipExisting");
+                            setReplaceCardio(false);
+                          }}
                         />
                         Skip dates that already have sets
+                      </label>
+                      <label
+                        className={`flex items-start gap-2 text-sm ${
+                          mode === "merge" ? "text-gray-800" : "text-gray-400"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={replaceCardio}
+                          disabled={mode !== "merge"}
+                          onChange={(e) => setReplaceCardio(e.target.checked)}
+                        />
+                        <span>
+                          Replace existing cardio on these days
+                          <span className="block text-xs text-gray-500">
+                            Keeps lifts; overwrites walks/runs with this file’s times
+                          </span>
+                        </span>
                       </label>
                     </div>
                     <button
@@ -564,9 +597,31 @@ export default function ImportSettings() {
                   <input
                     type="radio"
                     checked={mode === "skipExisting"}
-                    onChange={() => setMode("skipExisting")}
+                    onChange={() => {
+                      setMode("skipExisting");
+                      setReplaceCardio(false);
+                    }}
                   />
                   Skip if that date already has sets
+                </label>
+                <label
+                  className={`flex items-start gap-2 text-sm ${
+                    mode === "merge" ? "text-gray-800" : "text-gray-400"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={replaceCardio}
+                    disabled={mode !== "merge"}
+                    onChange={(e) => setReplaceCardio(e.target.checked)}
+                  />
+                  <span>
+                    Replace existing cardio on these days
+                    <span className="block text-xs text-gray-500">
+                      Keeps lifts; overwrites walks/runs with this file’s times
+                    </span>
+                  </span>
                 </label>
               </div>
               <button

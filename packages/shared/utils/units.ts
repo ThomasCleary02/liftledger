@@ -88,14 +88,40 @@ export function formatDistanceInput(storedMiles: number, unitSystem: UnitSystem)
   return trimNumber(toDisplayDistance(storedMiles, unitSystem), 2);
 }
 
+/** Display cardio duration; keeps leftover seconds (pace-sensitive). */
 export function formatCardioDuration(seconds: number): string {
   if (!isFinite(seconds) || seconds <= 0) return "0m";
-  const totalMins = Math.round(seconds / 60);
-  const hours = Math.floor(totalMins / 60);
-  const mins = totalMins % 60;
-  if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
-  if (hours > 0) return `${hours}h`;
-  return `${mins}m`;
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hours > 0) {
+    if (mins === 0 && secs === 0) return `${hours}h`;
+    if (secs === 0) return `${hours}h ${mins}m`;
+    return `${hours}h ${mins}m ${secs}s`;
+  }
+  if (mins === 0) return `${secs}s`;
+  if (secs === 0) return `${mins}m`;
+  return `${mins}m ${secs}s`;
+}
+
+/** Form field value in minutes (fractional allowed). */
+export function formatCardioDurationInput(seconds: number): string {
+  if (!isFinite(seconds) || seconds <= 0) return "";
+  return trimNumber(seconds / 60, 2);
+}
+
+/** Parse minutes typed as `32.5` (or legacy whole minutes). */
+export function parseCardioDurationMinutes(raw: string): number | null {
+  const text = (raw || "").trim();
+  if (!text) return null;
+  const n = Number(text);
+  if (!isFinite(n) || n <= 0) return null;
+  return n;
+}
+
+export function cardioMinutesToSeconds(minutes: number): number {
+  return Math.round(minutes * 60);
 }
 
 /** `secondsPerMile` is always stored against miles. Convert for metric display. */
