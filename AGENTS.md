@@ -20,6 +20,18 @@ Then open [data model](./docs/data-model.md), [development](./docs/development.m
 - Do not show unfinished roadmap medals as locked on profile.
 - Day dates are **local** `YYYY-MM-DD`; storage units are **lb / miles**.
 
+## Deploy (Pi)
+
+Push-to-deploy — same pattern as Homebase. After landing on `main`:
+
+```bash
+git push origin main
+git push pi main
+```
+
+`pi` → `~/git/liftledger.git` → checkout `~/stacks/liftledger/app` → `docker compose up -d --build`.  
+Untracked on Pi: stack `.env`, `tailscale/state/`, `app/web/.env.production.local`. See [hosting](./docs/hosting.md).
+
 ## Working norms
 
 - Prefer small, proven fixes over speculative PR math.
@@ -28,6 +40,7 @@ Then open [data model](./docs/data-model.md), [development](./docs/development.m
 - Releases: bump versions + tag `vX.Y.Z` (see [hosting](./docs/hosting.md)).
 - Before release: run skill **pre-release-checklist** (or `/pre-release`) and fix P0s.
 - To publish a version after that: skill **ship-release** (or `/ship-release`) — only when asked.
+- Pi app updates: `git push pi main` (not SSH + pull).
 
 ## Archived
 

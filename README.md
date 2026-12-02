@@ -36,5 +36,6 @@ scripts/             Emulators, e2e, migrations, PWA assets
 
 ## Deploy
 
-- **PWA:** Netlify (`netlify.toml`) — [`docs/hosting.md`](./docs/hosting.md)
+- **PWA (Pi):** `git push pi main` — bare repo + compose rebuild. Details: [`docs/hosting.md`](./docs/hosting.md)
 - **Firebase:** project `lift-ledger-8f627` — rules/indexes via `npm run deploy:firestore*`
+- **Netlify:** historical only (`netlify.toml`)
