@@ -88,6 +88,6 @@ export function parseGarminRecord(
     distanceMiles: distanceMiles && distanceMiles > 0 ? distanceMiles : undefined,
     paceSecondsPerMile: pace && pace > 0 ? pace : undefined,
     sourceExternalId: externalImportId("garmin", external),
-    notes: title && title !== activity ? title : undefined,
+    ...(title && title !== activity ? { notes: title } : {}),
   };
 }

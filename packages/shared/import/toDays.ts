@@ -72,7 +72,7 @@ export function rowsToImportedDays(rows: ImportRow[], catalog?: ExerciseDoc[]): 
       const exercise: Exercise = {
         name: first.exerciseName,
         modality,
-        exerciseId: catalogMatch?.id,
+        ...(catalogMatch?.id ? { exerciseId: catalogMatch.id } : {}),
       };
       if (modality === "cardio") {
         const duration = group.reduce((sum: number, row: ImportRow) => sum + (row.durationSeconds || 0), 0);
@@ -93,10 +93,13 @@ export function rowsToImportedDays(rows: ImportRow[], catalog?: ExerciseDoc[]): 
         if (pace && pace > 0) exercise.cardioData.pace = pace;
         if (first.sourceExternalId) exercise.importId = first.sourceExternalId;
       } else if (modality === "calisthenics") {
-        exercise.calisthenicsSets = group.map((row: ImportRow) => ({
-          reps: row.reps && row.reps > 0 ? row.reps : 1,
-          duration: row.durationSeconds,
-        }));
+        exercise.calisthenicsSets = group.map((row: ImportRow) => {
+          const set: { reps: number; duration?: number } = {
+            reps: row.reps && row.reps > 0 ? row.reps : 1,
+          };
+          if (row.durationSeconds && row.durationSeconds > 0) set.duration = row.durationSeconds;
+          return set;
+        });
       } else {
         exercise.strengthSets = group.map((row: ImportRow) => ({
           reps: row.reps && row.reps > 0 ? row.reps : 1,

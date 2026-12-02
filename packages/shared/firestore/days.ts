@@ -3,7 +3,7 @@ import type { Auth } from "firebase/auth";
 import { Timestamp, collection, getDoc, getDocs, updateDoc, deleteDoc, doc, runTransaction, orderBy, where, query, limit as limitFn, onSnapshot, Unsubscribe, QueryDocumentSnapshot, SnapshotOptions, deleteField } from "firebase/firestore";
 import { format, parseISO } from "date-fns";
 import type { Exercise } from "./workouts";
-import { normalizeExercise } from "./workouts";
+import { normalizeExercise, stripUndefinedDeep } from "./workouts";
 
 // --------- Types ---------
 export type DayStatus = "injured";
@@ -169,11 +169,11 @@ export function createDayService(db: Firestore, auth: Auth) {
           userId: uid,
           date: dateStr,
           isRestDay: input.isRestDay ?? false,
-          exercises: input.exercises ?? [],
+          exercises: stripUndefinedDeep((input.exercises ?? []).map((ex) => normalizeExercise(ex))),
           createdAt: now,
           updatedAt: now,
         };
-        if (input.notes !== undefined && input.notes !== null) {
+        if (input.notes) {
           payload.notes = input.notes;
         }
         if (input.status) payload.status = input.status;
@@ -221,10 +221,11 @@ export function createDayService(db: Firestore, auth: Auth) {
         payload.isRestDay = updates.isRestDay;
       }
       if (updates.exercises !== undefined) {
-        payload.exercises = updates.exercises;
+        payload.exercises = stripUndefinedDeep(updates.exercises.map((ex) => normalizeExercise(ex)));
       }
       if (updates.notes !== undefined) {
-        payload.notes = updates.notes;
+        // Empty string clears; omit undefined (Firestore rejects it).
+        payload.notes = updates.notes ? updates.notes : deleteField();
       }
       if (updates.status !== undefined) {
         payload.status = updates.status ? updates.status : deleteField();

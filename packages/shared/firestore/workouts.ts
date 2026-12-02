@@ -109,6 +109,28 @@ type WorkoutDoc = {
 };
 
 // --------- Normalization (backward compatible) ---------
+/** Firestore rejects `undefined` anywhere in documents (including nested exercise fields). */
+export function stripUndefinedDeep<T>(value: T): T {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefinedDeep(item)) as T;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+    if (nested === undefined) continue;
+    out[key] = stripUndefinedDeep(nested);
+  }
+  return out as T;
+}
+
+function withExerciseMeta(base: Exercise, ex: any, idIn?: string): Exercise {
+  const out: Exercise = { ...base };
+  if (idIn) out.exerciseId = idIn;
+  if (typeof ex?.importId === "string" && ex.importId) out.importId = ex.importId;
+  if (typeof ex?.supersetGroup === "string" && ex.supersetGroup) out.supersetGroup = ex.supersetGroup;
+  return out;
+}
+
 export function normalizeExercise(ex: any): Exercise {
   const nameIn = typeof ex?.name === "string" ? ex.name : "Exercise";
   const idIn = typeof ex?.exerciseId === "string" ? ex.exerciseId : undefined;
@@ -131,65 +153,70 @@ export function normalizeExercise(ex: any): Exercise {
       const rawDistance = ex.cardioData.distance != null ? Number(ex.cardioData.distance) : undefined;
       const rawSteps = ex.cardioData.steps != null ? Number(ex.cardioData.steps) : undefined;
       const rawPace = ex.cardioData.pace != null ? Number(ex.cardioData.pace) : undefined;
-      return {
-        exerciseId: idIn,
-        name: nameIn,
-        modality: "cardio",
-        cardioData: {
-          duration: rawDuration,
-          distance:
-            rawDistance != null && Number.isFinite(rawDistance) && rawDistance > 0
-              ? rawDistance
-              : undefined,
-          steps:
-            rawSteps != null && Number.isFinite(rawSteps) && rawSteps > 0
-              ? Math.round(rawSteps)
-              : undefined,
-          pace: rawPace != null && Number.isFinite(rawPace) && rawPace > 0 ? rawPace : undefined,
-          activityType: isCardioActivityType(ex.cardioData.activityType)
-            ? ex.cardioData.activityType
-            : inferCardioActivityType(nameIn, idIn),
-        }
+      const cardioData: Exercise["cardioData"] = {
+        duration: rawDuration,
+        activityType: isCardioActivityType(ex.cardioData.activityType)
+          ? ex.cardioData.activityType
+          : inferCardioActivityType(nameIn, idIn),
       };
+      if (rawDistance != null && Number.isFinite(rawDistance) && rawDistance > 0) {
+        cardioData!.distance = rawDistance;
+      }
+      if (rawSteps != null && Number.isFinite(rawSteps) && rawSteps > 0) {
+        cardioData!.steps = Math.round(rawSteps);
+      }
+      if (rawPace != null && Number.isFinite(rawPace) && rawPace > 0) {
+        cardioData!.pace = rawPace;
+      }
+      return withExerciseMeta({ name: nameIn, modality: "cardio", cardioData }, ex, idIn);
     }
     // Fallback cardio
-    return { exerciseId: idIn, name: nameIn, modality: "cardio", cardioData: { duration: 0 } };
+    return withExerciseMeta({ name: nameIn, modality: "cardio", cardioData: { duration: 0 } }, ex, idIn);
   }
 
   if (modalityIn === "calisthenics") {
     // Calisthenics entry - new format
     if (Array.isArray(ex?.calisthenicsSets)) {
-      return {
-        exerciseId: idIn,
-        name: nameIn,
-        modality: "calisthenics",
-        calisthenicsSets: ex.calisthenicsSets
-          .filter((s: any) => s && typeof s.reps === "number")
-          .map((s: any) => {
-            // Only include duration if it's a valid number, otherwise omit it
-            const setObj: { reps: number; duration?: number; addedWeight?: number } = { reps: s.reps };
-            if (typeof s.duration === "number" && s.duration > 0) {
-              setObj.duration = s.duration;
-            }
-            if (typeof s.addedWeight === "number" && s.addedWeight > 0) {
-              setObj.addedWeight = s.addedWeight;
-            }
-            return setObj;
-          })
-      };
+      return withExerciseMeta(
+        {
+          name: nameIn,
+          modality: "calisthenics",
+          calisthenicsSets: ex.calisthenicsSets
+            .filter((s: any) => s && typeof s.reps === "number")
+            .map((s: any) => {
+              const setObj: { reps: number; duration?: number; addedWeight?: number } = { reps: s.reps };
+              if (typeof s.duration === "number" && s.duration > 0) {
+                setObj.duration = s.duration;
+              }
+              if (typeof s.addedWeight === "number" && s.addedWeight > 0) {
+                setObj.addedWeight = s.addedWeight;
+              }
+              return setObj;
+            }),
+        },
+        ex,
+        idIn
+      );
     }
     // Legacy: Convert sets to calisthenics (ignore weight)
     if (Array.isArray(ex?.sets)) {
-      return {
-        exerciseId: idIn,
-        name: nameIn,
-        modality: "calisthenics",
-        calisthenicsSets: ex.sets
-          .filter((s: any) => s && typeof s.reps === "number")
-          .map((s: any) => ({ reps: s.reps, ...(s.duration ? { duration: s.duration } : {}), ...(s.addedWeight ? { addedWeight: s.addedWeight } : {}) }))
-      };
+      return withExerciseMeta(
+        {
+          name: nameIn,
+          modality: "calisthenics",
+          calisthenicsSets: ex.sets
+            .filter((s: any) => s && typeof s.reps === "number")
+            .map((s: any) => ({
+              reps: s.reps,
+              ...(s.duration ? { duration: s.duration } : {}),
+              ...(s.addedWeight ? { addedWeight: s.addedWeight } : {}),
+            })),
+        },
+        ex,
+        idIn
+      );
     }
-    return { exerciseId: idIn, name: nameIn, modality: "calisthenics", calisthenicsSets: [] };
+    return withExerciseMeta({ name: nameIn, modality: "calisthenics", calisthenicsSets: [] }, ex, idIn);
   }
 
   // Strength (default) - check new format FIRST, then legacy formats
@@ -202,17 +229,20 @@ export function normalizeExercise(ex: any): Exercise {
         weight: s.weight,
         ...(s.warmup ? { warmup: true } : {}),
       }));
-    return { exerciseId: idIn, name: nameIn, modality: "strength", strengthSets: sets, importId: ex?.importId, supersetGroup: ex?.supersetGroup };
+    return withExerciseMeta({ name: nameIn, modality: "strength", strengthSets: sets }, ex, idIn);
   }
 
   // Legacy: single set format (sets: number, reps: number, weight: number)
   if (typeof ex?.sets === "number" && typeof ex?.reps === "number" && typeof ex?.weight === "number") {
-    return {
-      exerciseId: idIn,
-      name: nameIn,
-      modality: "strength",
-      strengthSets: [{ reps: ex.reps, weight: ex.weight }]
-    };
+    return withExerciseMeta(
+      {
+        name: nameIn,
+        modality: "strength",
+        strengthSets: [{ reps: ex.reps, weight: ex.weight }],
+      },
+      ex,
+      idIn
+    );
   }
 
   // Legacy: array of sets
@@ -220,11 +250,11 @@ export function normalizeExercise(ex: any): Exercise {
     const sets = ex.sets
       .filter((s: any) => s && typeof s.reps === "number" && typeof s.weight === "number")
       .map((s: any) => ({ reps: s.reps, weight: s.weight }));
-    return { exerciseId: idIn, name: nameIn, modality: "strength", strengthSets: sets };
+    return withExerciseMeta({ name: nameIn, modality: "strength", strengthSets: sets }, ex, idIn);
   }
 
   // Fallback strength
-  return { exerciseId: idIn, name: nameIn, modality: "strength", strengthSets: [] };
+  return withExerciseMeta({ name: nameIn, modality: "strength", strengthSets: [] }, ex, idIn);
 }
 
 /**
