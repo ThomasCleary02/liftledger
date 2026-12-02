@@ -29,4 +29,9 @@ export const TIPS = [
     title: "Search learns from you",
     body: "Once you’ve logged workouts, exercise search ranks lifts you’ve done before higher so repeats are faster to find.",
   },
+  {
+    id: "mapmy-import",
+    title: "MapMyFitness CSV",
+    body: "Settings → Import accepts a MapMyFitness workout CSV. Runs and walks stay separate. Re-importing the same file skips duplicates. Ongoing Apple Health sync uses Shortcuts — see the Health sync docs.",
+  },
 ] as const;

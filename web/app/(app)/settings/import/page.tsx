@@ -169,8 +169,11 @@ export default function ImportSettings() {
         setProgress(`Saving ${done} of ${total} days…`);
       });
       const failedNote = result.failed ? ` ${result.failed} day${result.failed === 1 ? "" : "s"} failed.` : "";
+      const dupNote = result.skippedDuplicates
+        ? ` ${result.skippedDuplicates} duplicate exercise${result.skippedDuplicates === 1 ? "" : "s"} skipped.`
+        : "";
       toast.success(
-        `Imported ${result.created} new day${result.created === 1 ? "" : "s"}, merged ${result.merged}, skipped ${result.skipped}.${failedNote}`
+        `Imported ${result.created} new day${result.created === 1 ? "" : "s"}, merged ${result.merged}, skipped ${result.skipped}.${dupNote}${failedNote}`
       );
       const latest = await accountService.getLastImport();
       setLastImport(latest);
@@ -246,7 +249,7 @@ export default function ImportSettings() {
             </button>
             <p className="kicker mb-1">Import</p>
             <h1 className="mb-2 text-2xl font-semibold text-gray-900 md:text-3xl">Import</h1>
-            <p className="text-sm text-gray-500">Bring a Strong, Hevy, or spreadsheet log into LiftLedger</p>
+            <p className="text-sm text-gray-500">Bring Strong, Hevy, MapMyFitness, or spreadsheet logs into LiftLedger</p>
           </div>
           <div className="mx-auto mt-4 flex max-w-4xl gap-2">
             {(["file", "paste", "programs"] as Tab[]).map((item) => (
@@ -287,7 +290,7 @@ export default function ImportSettings() {
             <>
               <section className="rounded-md border border-gray-100 bg-white p-5 shadow-sm">
                 <p className="mb-3 text-sm text-gray-600">
-                  Export CSV from Strong or Hevy, or upload a LiftLedger export. Parsing stays on this device.
+                  Export CSV from Strong, Hevy, or MapMyFitness, or upload a LiftLedger export. Parsing stays on this device.
                 </p>
                 <input
                   type="file"

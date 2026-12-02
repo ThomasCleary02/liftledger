@@ -5,3 +5,4 @@ export * from "./mapping";
 export * from "./parseFile";
 export * from "./toDays";
 export * from "./paste";
+export * from "./mapmyfitness";

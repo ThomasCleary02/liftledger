@@ -62,6 +62,8 @@ import {
   cardioPaceKind,
   secondsPerMile,
   isHoldFocusedExercise,
+  importSourceLabel,
+  calculateCurrentStreakFromDays,
   type CardioActivityType,
 } from "@liftledger/shared";
 
@@ -943,6 +945,20 @@ export default function DayView() {
       if (!silent) {
         setSessionDraft(false);
         toast.success(wasUpdate ? "Exercise updated" : "Saved to log");
+        if (!wasUpdate) {
+          const streakDaysMap = new Map<string, Day>();
+          allDays.forEach((d) => {
+            if (d.id) streakDaysMap.set(d.id, d);
+          });
+          const streakDay = { ...currentDay, exercises: nextExercises };
+          if (streakDay.id) streakDaysMap.set(streakDay.id, streakDay);
+          const streak = calculateCurrentStreakFromDays(Array.from(streakDaysMap.values()));
+          if (streak >= 2) {
+            window.setTimeout(() => {
+              toast.success(`Streak: ${streak} days`);
+            }, 1200);
+          }
+        }
       }
       showSyncing(false);
       if (
@@ -1594,7 +1610,7 @@ export default function DayView() {
         <div>
         {hasExercises && (
           <div className="mb-6">
-            <DayOverview day={day} />
+            <DayOverview day={day} historyDays={allDays} />
             <h2 className="mb-3 text-lg font-semibold text-gray-900">Exercises</h2>
             {showSupersetTip && enableSupersets && day!.exercises.length >= 2 && (
               <div className="mb-3 flex items-start justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700">
@@ -1622,17 +1638,24 @@ export default function DayView() {
                             {ex.supersetGroup ? "⇄ " : ""}
                             {ex.name}
                           </h3>
-                          <span
-                            className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${getModalityColor(
-                              ex.modality
-                            )}`}
-                          >
-                            {ex.modality === "cardio"
-                              ? CARDIO_ACTIVITY_LABELS[
-                                  resolveCardioActivityType(ex.cardioData?.activityType, ex.name, ex.exerciseId)
-                                ]
-                              : ex.modality}
-                          </span>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${getModalityColor(
+                                ex.modality
+                              )}`}
+                            >
+                              {ex.modality === "cardio"
+                                ? CARDIO_ACTIVITY_LABELS[
+                                    resolveCardioActivityType(ex.cardioData?.activityType, ex.name, ex.exerciseId)
+                                  ]
+                                : ex.modality}
+                            </span>
+                            {importSourceLabel(ex.importId) ? (
+                              <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                                {importSourceLabel(ex.importId)}
+                              </span>
+                            ) : null}
+                          </div>
                         </div>
                         <div className="flex flex-shrink-0 items-center gap-2">
                           {ex.supersetGroup ? (

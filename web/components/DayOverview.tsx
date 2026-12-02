@@ -6,12 +6,32 @@ import {
   calculateTotalVolumeFromDays,
   calculateTotalCardioDurationFromDays,
   calculateTotalCalisthenicsRepsFromDays,
+  findAllPRs,
 } from "@liftledger/shared";
 import { formatWeight, formatCardioDuration } from "../lib/utils/units";
 import { usePreferences } from "../lib/hooks/usePreferences";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-export default function DayOverview({ day }: { day: Day | null }) {
+function localYmd(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function countPrsOnDate(day: Day, history: Day[]): number {
+  const prs = findAllPRs(history.length ? history : [day]);
+  return prs.filter((pr) => pr.dayId?.endsWith(`_${day.date}`) || localYmd(pr.date) === day.date).length;
+}
+
+export default function DayOverview({
+  day,
+  historyDays,
+}: {
+  day: Day | null;
+  /** Broader history so “PRs today” can compare against prior work */
+  historyDays?: Day[];
+}) {
   const { units } = usePreferences();
   const [open, setOpen] = useState(true);
 
@@ -26,11 +46,16 @@ export default function DayOverview({ day }: { day: Day | null }) {
       const n = ex.cardioData?.steps;
       return sum + (typeof n === "number" && n > 0 ? n : 0);
     }, 0);
+    const history = historyDays?.length ? historyDays : [day];
+    const withCurrent = history.some((d) => d.date === day.date)
+      ? history.map((d) => (d.date === day.date ? day : d))
+      : [...history, day];
+    const prsToday = countPrsOnDate(day, withCurrent);
     if (exerciseCount === 0 && volume <= 0 && cardioSec <= 0 && reps <= 0 && steps <= 0) {
       return null;
     }
-    return { volume, cardioSec, reps, exerciseCount, steps };
-  }, [day]);
+    return { volume, cardioSec, reps, exerciseCount, steps, prsToday };
+  }, [day, historyDays]);
 
   if (!summary) return null;
 
@@ -46,7 +71,7 @@ export default function DayOverview({ day }: { day: Day | null }) {
         {open ? <ChevronUp className="h-4 w-4 text-gray-500" /> : <ChevronDown className="h-4 w-4 text-gray-500" />}
       </button>
       {open ? (
-        <div className="grid grid-cols-2 gap-3 border-t border-gray-100 px-4 py-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 border-t border-gray-100 px-4 py-3 sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <p className="text-xs text-gray-500">Exercises</p>
             <p className="text-lg font-bold tabular-nums text-gray-900">{summary.exerciseCount}</p>
@@ -71,6 +96,12 @@ export default function DayOverview({ day }: { day: Day | null }) {
                 : summary.reps > 0
                   ? `${summary.reps.toLocaleString()} reps`
                   : "—"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-500">PRs today</p>
+            <p className="text-lg font-bold tabular-nums text-gray-900">
+              {summary.prsToday > 0 ? summary.prsToday : "—"}
             </p>
           </div>
         </div>

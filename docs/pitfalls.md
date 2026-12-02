@@ -78,7 +78,17 @@ Related code: `FullScreenSheet`, `SafeAreaInsets`, `fullScreenChrome`, `exercise
 ### Netlify silently cancels a release build
 - **Symptom:** Tag pushed, Netlify shows **Canceled**, live Settings footer still says the old version (v3.3.4 sat undeployed for this reason).
 - **Cause:** With no build cache, Netlify sets `CACHED_COMMIT_REF` = `COMMIT_REF`, so a bare `git diff` ignore rule sees no changes and skips.
-- **Rule:** Ignore logic lives in `scripts/netlify-ignore.sh` and builds whenever it can't prove nothing changed. After every release, confirm the live footer version.
+- **Rule:** Ignore logic lives in `scripts/netlify-ignore.sh` and builds whenever it can't prove nothing changed. After every release, confirm the live footer version. Primary host is now **Pi Docker** ([hosting](./hosting.md)); Netlify is historical.
+
+### Expired domain / BrandMark still says LiftLedger
+- **Symptom:** `liftledger.fit` dead; contact/marketing links break; home-screen name still LiftLedger.
+- **Cause:** Domain lapse; rebrand deferred.
+- **Rule:** Set `NEXT_PUBLIC_BASE_URL` to the Pi public URL; add that host to Firebase Auth authorized domains. Full rename is backlog **Next** (visible branding only — do not rename Firebase project / package ids).
+
+### Health / MapMy import duplicates
+- **Symptom:** Re-running CSV import or Shortcut creates duplicate cardio rows.
+- **Cause:** Merge appended exercises without checking stable external ids.
+- **Rule:** Imported cardio must carry a stable `importId` (`mapmy:…` / `health:…`). Merge skips exercises whose `importId` already exists on that day. See [apple-health-sync](./apple-health-sync.md).
 
 ---
 

@@ -26,7 +26,7 @@ description: >-
 7. `git push origin HEAD` and `git push origin vX.Y.Z`
 8. `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."` (bullet summary)
 9. Show commit hash + release URL.
-10. A few minutes later, confirm the deploy: the live settings page chunk on `https://liftledger.fit` contains `LiftLedger vX.Y.Z`. If Netlify shows **Canceled**, see `docs/pitfalls.md` (Netlify silently cancels a release build).
+10. Confirm the deploy on the Pi public URL (`NEXT_PUBLIC_BASE_URL`): Settings footer shows `LiftLedger vX.Y.Z`. Rebuild/restart the Docker image after tagging. If using Netlify historically and it shows **Canceled**, see `docs/pitfalls.md`.
 
 ## Do not
 

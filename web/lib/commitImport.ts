@@ -1,4 +1,5 @@
 import type { Exercise, ImportedDay, LastImport } from "@liftledger/shared";
+import { mergeExercisesSkippingImportIds } from "@liftledger/shared";
 import { accountService } from "./firebase";
 import { createDay, getDayByDate, updateDay } from "./firestore/days";
 
@@ -8,6 +9,7 @@ export type CommitResult = {
   created: number;
   merged: number;
   skipped: number;
+  skippedDuplicates: number;
   importId: string;
   failed: number;
 };
@@ -24,14 +26,19 @@ async function mapPool<T>(items: T[], concurrency: number, fn: (item: T) => Prom
 }
 
 function tagExercises(exercises: Exercise[], importId: string): Exercise[] {
-  return exercises.map((exercise) => ({ ...exercise, importId }));
+  // Keep stable MapMy/Health ids; only stamp batch id when missing.
+  return exercises.map((exercise) => ({
+    ...exercise,
+    importId: exercise.importId || importId,
+  }));
 }
 
 export async function mergeExercisesOntoDay(date: string, exercises: Exercise[], notes?: string): Promise<void> {
   const existing = await getDayByDate(date);
   if (existing) {
+    const { exercises: next } = mergeExercisesSkippingImportIds(existing.exercises, exercises);
     await updateDay(existing.id, {
-      exercises: [...existing.exercises, ...exercises],
+      exercises: next,
       isRestDay: false,
       notes: [existing.notes, notes].filter(Boolean).join("\n") || undefined,
     });
@@ -46,7 +53,14 @@ export async function commitImportedDays(
   onProgress?: (done: number, total: number) => void
 ): Promise<CommitResult> {
   const importId = `imp_${Date.now()}`;
-  const result: CommitResult = { created: 0, merged: 0, skipped: 0, importId, failed: 0 };
+  const result: CommitResult = {
+    created: 0,
+    merged: 0,
+    skipped: 0,
+    skippedDuplicates: 0,
+    importId,
+    failed: 0,
+  };
   const dates: string[] = [];
   const createdDates: string[] = [];
   let done = 0;
@@ -60,7 +74,18 @@ export async function commitImportedDays(
           result.skipped += 1;
         } else {
           const emptyShell = existing.exercises.length === 0;
-          const exercises = imported.isRestDay ? existing.exercises : [...existing.exercises, ...tagged];
+          let exercises = existing.exercises;
+          if (!imported.isRestDay) {
+            const merged = mergeExercisesSkippingImportIds(existing.exercises, tagged);
+            exercises = merged.exercises;
+            result.skippedDuplicates += merged.skippedDuplicates;
+            if (merged.added === 0 && tagged.length > 0) {
+              result.skipped += 1;
+              done += 1;
+              onProgress?.(done, days.length);
+              return;
+            }
+          }
           const isRestDay = exercises.length === 0 ? existing.isRestDay || imported.isRestDay : false;
           const notes = [existing.notes, imported.notes].filter(Boolean).join("\n") || undefined;
           await updateDay(existing.id, { exercises, isRestDay, notes, importId });

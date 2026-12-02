@@ -1,10 +1,12 @@
 import { headerUnit, normalizeHeader } from "./csv";
+import { isMapMyFitnessHeaders } from "./mapmyfitness";
 import type { DetectedFormat, DistanceUnit, WeightUnit } from "./types";
 
 export function detectFormat(headers: string[]): DetectedFormat {
   const n = headers.map(normalizeHeader);
   const has = (name: string) => n.includes(name);
   if (has("restday") || (has("modality") && has("exercise") && has("date"))) return "liftledger";
+  if (isMapMyFitnessHeaders(headers)) return "mapmyfitness";
   if (has("exercise name") && (has("set order") || has("workout name"))) return "strong";
   if (has("exercise title") || has("weight kg") || has("start time")) return "hevy";
   return "unknown";

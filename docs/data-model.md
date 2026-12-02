@@ -25,8 +25,10 @@ Firebase project: `lift-ledger-8f627`. Auth: email/password. Database: Firestore
 ## Day document (conceptually)
 
 - `userId`, `date` (`YYYY-MM-DD` local), `isRestDay`, `exercises[]`, optional `notes`, `status` (`injured`), `importId`, `bodyweightLbs`, timestamps.
-- Each exercise may include `exerciseId` (catalog id), `name`, `modality` (`strength` | `cardio` | `calisthenics`), and modality payloads (`strengthSets`, `cardioData`, `calisthenicsSets`).
+- Each exercise may include `exerciseId` (catalog id), `name`, `modality` (`strength` | `cardio` | `calisthenics`), optional `importId` (batch `imp_…` or stable `mapmy:…` / `health:…` for Health sync dedup), and modality payloads (`strengthSets`, `cardioData`, `calisthenicsSets`).
+- Cardio storage: `duration` seconds, `distance` **miles**, optional `pace` (sec/mile), `activityType`, optional `steps`. No calories/GPS/HR on the day document.
 - Legacy rows sometimes omit modality; readers recover cardio/calisthenics from payloads (`normalizeExercise` / PR modality resolution).
+- Health / MapMy ingest: [`docs/apple-health-sync.md`](./apple-health-sync.md).
 
 ## Units
 

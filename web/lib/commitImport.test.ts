@@ -63,6 +63,41 @@ describe("commitImportedDays", () => {
     expect(result.skipped).toBe(1);
     expect(updateDay).not.toHaveBeenCalled();
   });
+
+  it("skips exercises with the same stable importId", async () => {
+    vi.mocked(getDayByDate).mockResolvedValue({
+      id: "u1_2026-08-01",
+      exercises: [
+        {
+          name: "Running",
+          modality: "cardio",
+          importId: "mapmy:1",
+          cardioData: { duration: 600, activityType: "run" },
+        },
+      ],
+    } as never);
+    vi.mocked(updateDay).mockResolvedValue(undefined as never);
+    const result = await commitImportedDays(
+      [
+        {
+          date: "2026-08-01",
+          isRestDay: false,
+          exercises: [
+            {
+              name: "Running",
+              modality: "cardio",
+              importId: "mapmy:1",
+              cardioData: { duration: 600, activityType: "run" },
+            },
+          ],
+        },
+      ],
+      "merge"
+    );
+    expect(result.skippedDuplicates).toBe(1);
+    expect(result.skipped).toBe(1);
+    expect(updateDay).not.toHaveBeenCalled();
+  });
 });
 
 describe("mergeExercisesOntoDay", () => {

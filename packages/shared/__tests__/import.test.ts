@@ -7,10 +7,13 @@ import { parseStrongLike, recordsToRows, weightToLbs } from "../import/rows";
 import { rowsToImportedDays } from "../import/toDays";
 
 describe("import detect + mapping", () => {
-  it("detects Strong, Hevy, and LiftLedger headers", () => {
+  it("detects Strong, Hevy, LiftLedger, and MapMyFitness headers", () => {
     expect(detectFormat(["Exercise Name", "Set Order", "Date"])).toBe("strong");
     expect(detectFormat(["Exercise Title", "Weight kg", "Start Time"])).toBe("hevy");
     expect(detectFormat(["date", "exercise", "modality"])).toBe("liftledger");
+    expect(
+      detectFormat(["Workout Date", "Activity Type", "Distance (mi)", "Workout Time (seconds)"])
+    ).toBe("mapmyfitness");
     expect(detectFormat(["foo", "bar"])).toBe("unknown");
   });
 

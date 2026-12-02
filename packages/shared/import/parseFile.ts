@@ -1,5 +1,6 @@
 import { inferDateOrder, parseCsv, parseDateCell, parseNumber, pick, rowsToObjects, type DateOrder } from "./csv";
 import { detectFormat, guessDistanceUnit, guessWeightUnit } from "./detect";
+import { parseMapMyFitnessRecord } from "./mapmyfitness";
 import { distanceToMiles, durationSeconds, recordsToRows, parseStrongLike, weightToLbs, type ParseUnits } from "./rows";
 import type { ColumnMapping, DetectedFormat, ImportPreview, ImportRow, WeightUnit } from "./types";
 
@@ -47,6 +48,18 @@ export function parseImportFile(text: string, overrides?: ParseOverrides): Impor
   if (format === "strong") {
     return withInferredOrder(
       recordsToRows(records, (record, units) => parseStrongLike(record, units), headers, "strong", unitsOverride),
+      records
+    );
+  }
+  if (format === "mapmyfitness") {
+    return withInferredOrder(
+      recordsToRows(
+        records,
+        (record, units) => parseMapMyFitnessRecord(record, units.dateOrder),
+        headers,
+        "mapmyfitness",
+        unitsOverride
+      ),
       records
     );
   }

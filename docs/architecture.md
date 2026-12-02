@@ -5,12 +5,13 @@
 | Path | Role |
 |---|---|
 | `web/` | Next.js 15 PWA — **the product** (`liftledger-web`) |
-| `packages/shared/` | `@liftledger/shared` — Firestore factories, analytics, achievements, import, units, cardio, exercise identity |
+| `packages/shared/` | `@liftledger/shared` — Firestore factories, analytics, achievements, import, Health ingest helpers, units, cardio, exercise identity |
+| `functions/` | Firebase Cloud Functions (Health ingest; future AI) — not an npm workspace; deploy separately |
 | `expo-app/` | Archived React Native client (same Firebase + shared) |
 | `scripts/` | Emulators, seed catalog, e2e runner, PWA assets, historical migrations |
-| Root | `firebase.json`, rules, indexes, `netlify.toml`, workspace `package.json` |
+| Root | `firebase.json`, rules, indexes, `Dockerfile` (Pi), `netlify.toml` (historical), workspace `package.json` |
 
-Workspaces: `packages/*`, `expo-app`, `web`.
+Workspaces: `packages/*`, `expo-app`, `web`. Hosting: [hosting.md](./hosting.md). Health sync: [apple-health-sync.md](./apple-health-sync.md).
 
 ## Web ↔ shared
 

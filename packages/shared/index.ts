@@ -20,6 +20,7 @@ export * from "./cardio";
 export * from "./exerciseDisplay";
 export * from "./exerciseIdentity";
 export * from "./import";
+export * from "./integrations/healthIngest";
 export * from "./programs/starters";
 export * from "./sets";
 export * from "./achievements";

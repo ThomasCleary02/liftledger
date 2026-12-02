@@ -16,26 +16,28 @@ Narrative of where the product has been and where it is headed. **Execution orde
 | **3.3.1** | Cardio PR composition; Profile friends route tree + tab highlight; Sign-in vs Profile; tab-bar clearance; medal unlock toasts |
 | **3.3.2** | Day-log polish (bodyweight compact, Change clears silent draft, hold Start/Stop); Training extras; plank longest-hold PRs; analytics/friends UX copy |
 | **3.3.3** | Tab icon outline fix; hold-focused plank UI + larger Start/Stop; Overview calisthenics reps; catalog seed; day-menu tip; Netlify package.json-only builds |
+| **3.3.4** | Lean medals (Platinum/Diamond + soft-retire); share preview; history-ranked search; stair steps; day overview; cardio PR prefs; leaderboard distance families; gym catalog |
+| **3.3.5** | Netlify ignore fix; on-brand PWA icons; catalog migration tooling; Tricep Press Machine |
 
 ## Current focus (see backlog Now)
 
-- **3.3.4** this week — see [`release-plan-3.3.4.md`](./release-plan-3.3.4.md): bugs (calisthenics width, stair steps), day overview, search history ranking + recent strip, share PNG + preview, Platinum medals, cardio prefs/taxonomy, gym catalog, Analytics/empty polish, **leaderboard distance-by-family**.
-- **3.4.0** weekend — Account & Auth (password reset visibility, email change, OAuth, Account hierarchy).
+- **Health sync + catch-up** — MapMyFitness CSV → `days` cardio; Shortcuts → Firebase Function ingest; Pi hosting docs; day-overview PRs + streak post-save hint. See [`apple-health-sync.md`](./apple-health-sync.md).
+- **3.4.0** next — Account & Auth (password reset visibility, email change, OAuth, Account hierarchy).
 
 ## Near term (backlog Next)
 
-- **Rebrand** before any native/store presence — name crowded on Play Store. Visible branding + domain only; internal ids stay. See backlog Next.
+- **Rebrand** — name crowded; `liftledger.fit` expired; visible branding + new domain only. See backlog Next.
 - Offline gym-floor logging; wire easy medal awards (share / friend / weigh-ins).
 - **Year wrapped**; import for a year; programs complete; head-to-head week.
-- Richer **share card family** (month / PR) beyond 3.3 week + medal share.
+- Richer **share card family** (month / PR) beyond week + medal share.
 
 ## Later
 
 - Offline-capable medal once offline logging is real.
 - Night/dawn medals only if local log time exists (not just calendar date).
-- Grow live medals only as features land — roadmap ideas stay in `ACHIEVEMENT_ROADMAP` inside `packages/shared/achievements.ts`, not as fake locked UI. Prefer **harder** grind medals (or feature-tied) over more easy badges; Engine (10 hr) is live; Mileage club / Long haul stay roadmap.
+- Grow live medals only as features land — roadmap ideas stay in `ACHIEVEMENT_ROADMAP` inside `packages/shared/achievements.ts`, not as fake locked UI. Prefer **harder** grind medals (or feature-tied) over more easy badges. Engine / Heartwood / Long haul / Mileage club / Ground game are **live**.
 - Opt-in calisthenics analytics tab.
-- **v4 candidate:** native Expo client for integrations (Health, widgets, etc.) — web/PWA remains 3.x.
+- **v4 candidate:** native Expo client for integrations (HealthKit natively, widgets, etc.) — web/PWA remains 3.x; Shortcuts is the interim Health bridge.
 
 ## Future Vision: AI-Powered Training Insights
 

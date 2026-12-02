@@ -13,15 +13,19 @@ export type ImportRow = {
   weightLbs?: number;
   durationSeconds?: number;
   distanceMiles?: number;
+  /** Seconds per mile when the source provides average pace */
+  paceSecondsPerMile?: number;
   notes?: string;
   workoutName?: string;
   cardioType?: CardioActivityType;
   restDay?: boolean;
   warmup?: boolean;
   modality?: ExerciseModality;
+  /** Stable external id → exercise.importId (MapMy / Health dedup) */
+  sourceExternalId?: string;
 };
 
-export type DetectedFormat = "strong" | "hevy" | "liftledger" | "unknown";
+export type DetectedFormat = "strong" | "hevy" | "liftledger" | "mapmyfitness" | "unknown";
 
 export type ColumnMapping = {
   date: string;
