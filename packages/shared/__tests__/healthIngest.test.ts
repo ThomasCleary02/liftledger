@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   mergeExercisesSkippingImportIds,
@@ -8,6 +9,8 @@ import {
 import { detectFormat } from "../import/detect";
 import { parseImportFile } from "../import/parseFile";
 import { rowsToImportedDays } from "../import/toDays";
+
+const mapMyFixture = readFileSync(new URL("../__fixtures__/mapmy-workout-history.csv", import.meta.url), "utf8");
 
 describe("health ingest normalize", () => {
   it("maps run and walk separately", () => {
@@ -167,6 +170,23 @@ describe("MapMyFitness CSV", () => {
     expect(days[0].exercises[0].cardioData?.activityType).toBe("run");
     expect(days[1].exercises[0].cardioData?.activityType).toBe("walk");
     expect(days[0].exercises[0].cardioData?.distance).toBeCloseTo(3.1, 5);
+  });
+
+  it("parses the real MapMyWalk workout_history export", () => {
+    const preview = parseImportFile(mapMyFixture);
+    expect(preview.format).toBe("mapmyfitness");
+    expect(preview.rows.length).toBeGreaterThan(10);
+    expect(preview.rows.some((row) => row.cardioType === "run")).toBe(true);
+    expect(preview.rows.some((row) => row.cardioType === "walk")).toBe(true);
+    // Link column → stable id (no Source Key in current export)
+    expect(preview.rows[0].sourceExternalId).toMatch(/^mapmy:\d+$/);
+    expect(preview.rows[0].durationSeconds).toBe(580);
+    expect(preview.rows[0].distanceMiles).toBeCloseTo(1.02043, 5);
+    // "Dec. 2, 2026" style dates
+    expect(preview.rows[0].date).toBe("2026-12-02");
+    const days = rowsToImportedDays(preview.rows);
+    expect(days.length).toBe(preview.dayCount);
+    expect(days[0].exercises[0].importId).toMatch(/^mapmy:\d+$/);
   });
 });
 

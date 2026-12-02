@@ -17,10 +17,10 @@ Durable product/engineering knowledge lives in [`docs/`](./docs/README.md). Keep
 - **Stronger post-save hint** — streak toast when a save continues a streak (beyond PR-only insights).
 
 ### Apple Health / MapMyWalk (lean)
-- **MapMyFitness CSV import** — Settings Import detector/parser → `days` cardio only (type, local date, duration sec, distance miles, optional pace). No calories/GPS/HR.
-- **Firebase ingest Function** — `POST` with shared secret; merge into day; idempotent `importId` / external id.
+- ~~**MapMyFitness CSV import**~~ — shipped (fixture: `packages/shared/__fixtures__/mapmy-workout-history.csv`). Strava/Garmin CSV too. Replace-cardio + decimal minutes on import/UI.
+- **Firebase ingest Function** — code in `functions/`; still need Blaze secret + deploy + Shortcut on device.
 - **Apple Shortcut** — scheduled ~48h window; document setup for owner + tester.
-- **Source hint in day log** — light “MapMy / Health” chip on imported cardio.
+- ~~**Source hint in day log**~~ — MapMy / Health / Strava / Garmin chips.
 
 ### Account (after Health v1)
 - **3.4.0 Account & Auth** — password reset visibility, email change, OAuth, Account hierarchy (was weekend target; still open).
@@ -76,6 +76,7 @@ Durable medals philosophy: [`docs/medals.md`](./docs/medals.md) (one idea → on
 - **Per-gym tag (later).**
 - **Global leaderboards** — privacy-first.
 - **AI Training Chat (premium beta — owner + 1 tester):** prepaid API balance, custom claim `premium`, Firebase Functions. See prior backlog notes; Stripe credits only if opened beyond friends.
+- **MapMyFitness premium API** — if on MVP: pull workouts via API instead of CSV; same `mapmy:` ids / replace-cardio path. Free tier stays CSV-when-available + Health/Shortcuts.
 - Native Expo integrations → candidate **v4**.
 
 ## Challenge medal ideas (Later — distinct stories)

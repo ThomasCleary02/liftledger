@@ -27,7 +27,7 @@ function parsePaceToSecondsPerMile(raw: string, distanceMiles: number, durationS
     if (m) return Number(m[1]) * 60 + Number(m[2]);
     const n = parseNumber(text);
     if (n != null && n > 0) {
-      // Decimal minutes per mile
+      // Decimal minutes per mile (export uses e.g. 9.46473)
       if (n < 60) return n * 60;
       return n;
     }
@@ -36,9 +36,13 @@ function parsePaceToSecondsPerMile(raw: string, distanceMiles: number, durationS
   return undefined;
 }
 
+/** Prefer Source Key; else workout id from the MapMy Link URL. */
 function stableMapMyId(record: Record<string, string>, date: string, activity: string, duration: number, distance: number): string {
   const sourceKey = pick(record, ["Source Key", "source_key", "Workout Id", "Workout ID", "Id"]);
   if (sourceKey) return sourceKey.trim();
+  const link = pick(record, ["Link", "link", "URL", "Workout URL"]);
+  const fromLink = (link || "").match(/\/workout\/(\d+)/i);
+  if (fromLink) return fromLink[1];
   return `${date}_${activity}_${Math.round(duration)}_${distance.toFixed(4)}`;
 }
 
@@ -86,7 +90,14 @@ export function parseMapMyFitnessRecord(
 
   const activityType = mapActivityToType(activity);
   const pace = parsePaceToSecondsPerMile(
-    pick(record, ["Avg Pace", "Average Pace", "avg_pace", "Pace"]),
+    pick(record, [
+      "Avg Pace (min/mi)",
+      "Avg Pace (min/km)",
+      "Avg Pace",
+      "Average Pace",
+      "avg_pace",
+      "Pace",
+    ]),
     distanceMiles || 0,
     durationSec || 0
   );

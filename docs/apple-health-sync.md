@@ -19,10 +19,12 @@ Run and walk stay **separate** (no PR merge). Re-import / re-sync skips matching
 
 ## Phase A — Historical CSV
 
-1. Export: [MapMyFitness CSV](https://www.mapmyfitness.com/workout/export/csv) (Walk/Run/Ride share this).
+1. Export: [MapMyFitness CSV](https://www.mapmyfitness.com/workout/export/csv) (Walk/Run/Ride share this). **Bulk CSV is an MVP feature** on free MapMyWalk — if the link paywalls you, use Health/Shortcuts or wait for a paid export/API.
 2. In the PWA: **Settings → Import → File**, upload the CSV.
 3. Format auto-detects as **mapmyfitness**. Preview, then commit (merge). Optional: **Replace existing cardio on these days** to overwrite older rounded times.
-4. Re-uploading the same file should add **0** new rows (dedup by `mapmy:` id) unless replace is on.
+4. Re-uploading the same file should add **0** new rows (dedup by `mapmy:` id from the workout **Link** URL, or Source Key when present) unless replace is on.
+
+Regression fixture: [`packages/shared/__fixtures__/mapmy-workout-history.csv`](../packages/shared/__fixtures__/mapmy-workout-history.csv) (real Walk export: `Dec. 2, 2026` dates, `Avg Pace (min/mi)`, `Workout Time (seconds)`, Link ids).
 
 Also auto-detected:
 
