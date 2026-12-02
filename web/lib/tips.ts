@@ -34,9 +34,4 @@ export const TIPS = [
     title: "MapMyFitness CSV",
     body: "Settings → Import accepts a MapMyFitness workout CSV. Runs and walks stay separate. Re-importing the same file skips duplicates.",
   },
-  {
-    id: "health-sync",
-    title: "Health sync (Shortcuts)",
-    body: "To pull Apple Health workouts into LiftLedger, open Settings → Health sync. Copy your Firebase user id and the ingest URL into an Apple Shortcut, keep the ingest secret only in that Shortcut, and run it on a morning schedule. Any app that writes workouts to Health can feed this.",
-  },
 ] as const;

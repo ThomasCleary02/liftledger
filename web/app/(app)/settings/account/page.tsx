@@ -9,6 +9,7 @@ import { ArrowLeft, Check, ChevronRight, Copy } from "lucide-react";
 import { logger } from "../../../../lib/logger";
 import { toast } from "../../../../lib/toast";
 import { copyText } from "../../../../lib/healthSync";
+import { isAdminEmail } from "../../../../lib/admin";
 
 /**
  * Sign-in identity only. Photo and username live on Profile so friends see
@@ -20,6 +21,7 @@ export default function AccountSettings() {
   const [username, setUsername] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [uidCopied, setUidCopied] = useState(false);
+  const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
     if (authLoading) return;
@@ -75,15 +77,13 @@ export default function AccountSettings() {
             <p className="mt-1 text-xs text-gray-500">Tied to this login. Sign out or delete from Settings.</p>
           </section>
 
-          {user?.uid ? (
+          {isAdmin && user?.uid ? (
             <section className="rounded-md border border-gray-200 bg-white p-5 shadow-[0_1px_0_rgb(20_83_45/0.08)]">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="kicker">Firebase user id</p>
                   <p className="mt-3 break-all font-mono text-sm text-gray-900">{user.uid}</p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Needed for Apple Health sync. Full walkthrough: Settings → Health sync.
-                  </p>
+                  <p className="mt-1 text-xs text-gray-500">Owner-only. Shortcut ingest details: Settings → Health ingest.</p>
                 </div>
                 <button
                   type="button"
@@ -106,17 +106,6 @@ export default function AccountSettings() {
               </div>
             </section>
           ) : null}
-
-          <Link
-            href="/settings/health-sync"
-            className="flex min-h-[52px] items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-4 py-3 shadow-[0_1px_0_rgb(20_83_45/0.08)] transition-colors hover:bg-gray-50"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-900">Health sync tutorial</p>
-              <p className="truncate text-xs text-gray-500">Apple Health → Shortcut → LiftLedger</p>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
-          </Link>
 
           <Link
             href="/profile"

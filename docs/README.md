@@ -9,7 +9,7 @@ Scannable knowledge base for humans and LLMs. Start here, then open the page you
 | [Data model](./data-model.md) | Firestore collections, day shape, identity rules |
 | [Development](./development.md) | Local run, tests, conventions |
 | [Hosting](./hosting.md) | Pi Docker (primary) + Firebase; Netlify historical |
-| [Apple Health sync](./apple-health-sync.md) | MapMy CSV + Shortcuts → Functions → `days` |
+| [Apple Health sync](./apple-health-sync.md) | Health workouts via Shortcuts (+ optional CSV catch-up) → `days` |
 | [Roadmap](./roadmap.md) | Shipped phases + future direction |
 | [Medals](./medals.md) | Engagement design: lifetime vs challenge, cadence, soft-retire |
 | [Pitfalls](./pitfalls.md) | Recurring bugs (PWA keyboard, identity, SW, share) |

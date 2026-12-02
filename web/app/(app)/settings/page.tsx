@@ -69,11 +69,13 @@ import {
   resolveCardioActivityType,
   type CardioActivityType,
 } from "@liftledger/shared";
+import { isAdminEmail } from "../../../lib/admin";
 
 export default function Settings() {
   const router = useRouter();
   const pathname = usePathname();
   const { signOutUser, user, loading: authLoading } = useAuth();
+  const isAdmin = isAdminEmail(user?.email);
   const [unitsModalOpen, setUnitsModalOpen] = useState(false);
   const [themeModalOpen, setThemeModalOpen] = useState(false);
   const [restModalOpen, setRestModalOpen] = useState(false);
@@ -533,12 +535,14 @@ export default function Settings() {
                 subtitle="CSV, paste, or starters. Undo lives on the import screen."
                 href="/settings/import"
               />
-              <SettingItem
-                icon={HeartPulse}
-                title="Health sync"
-                subtitle="Apple Health → Shortcut → LiftLedger; copy your user id"
-                href="/settings/health-sync"
-              />
+              {isAdmin ? (
+                <SettingItem
+                  icon={HeartPulse}
+                  title="Health ingest"
+                  subtitle="Owner-only — uid + ingest URL for Shortcuts"
+                  href="/settings/health-sync"
+                />
+              ) : null}
               <SettingItem
                 icon={Star}
                 title="Favorite exercises"
