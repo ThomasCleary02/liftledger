@@ -536,7 +536,7 @@ export default function Settings() {
               <SettingItem
                 icon={HeartPulse}
                 title="Health sync"
-                subtitle="Apple Shortcut setup — copy your user id and ingest URL"
+                subtitle="Apple Health → Shortcut → LiftLedger; copy your user id"
                 href="/settings/health-sync"
               />
               <SettingItem

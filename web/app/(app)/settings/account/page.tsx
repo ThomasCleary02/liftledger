@@ -113,7 +113,7 @@ export default function AccountSettings() {
           >
             <div className="min-w-0">
               <p className="text-sm font-semibold text-gray-900">Health sync tutorial</p>
-              <p className="truncate text-xs text-gray-500">MapMyWalk → Apple Health → Shortcut → LiftLedger</p>
+              <p className="truncate text-xs text-gray-500">Apple Health → Shortcut → LiftLedger</p>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
           </Link>

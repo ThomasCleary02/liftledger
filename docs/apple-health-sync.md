@@ -1,6 +1,8 @@
-# Apple Health / MapMyWalk sync
+# Apple Health sync
 
-Lean bridge: MapMyWalk → Apple Health → Apple Shortcuts → Firebase Function → Firestore `days` cardio. No calories, GPS, or heart rate. No native iOS app and no paid Apple Developer account required for Shortcuts.
+Lean bridge: **Apple Health workouts** → Apple Shortcuts → Firebase Function → Firestore `days` cardio. No calories, GPS, or heart rate. No native iOS app and no paid Apple Developer account required for Shortcuts.
+
+Any app that writes workouts to Health can feed this (Watch, Fitness, MapMyWalk, Strava, etc.). CSV import remains a separate catch-up path for bulk history.
 
 Frontend remains the **Next.js** PWA on the Raspberry Pi. See also [`hosting.md`](./hosting.md).
 
@@ -91,14 +93,14 @@ Also: **Settings → Sign-in** shows the same user id with Copy, plus a link to 
 
 ### Automation
 
-Prefer a **daily** Personal Automation (morning) over workout-end triggers — MapMy→Health sync is often delayed. Use a 48-hour lookback so late syncs still land.
+Prefer a **daily** Personal Automation (morning) over workout-end triggers — third-party apps often write to Health after the workout ends. Use a 48-hour lookback so late writes still land.
 
-Workout-end automation is optional; test whether MapMyWalk sessions fire it on your Watch.
+Workout-end automation is optional; test whether your sources appear in Health quickly enough.
 
 ### Permissions
 
 - Shortcuts must be allowed to read Workouts in Health.
-- MapMyWalk must write workouts into Apple Health (app setting).
+- Each source app must be allowed to write workouts into Apple Health.
 
 ## Day log UX
 

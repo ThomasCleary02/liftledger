@@ -37,6 +37,6 @@ export const TIPS = [
   {
     id: "health-sync",
     title: "Health sync (Shortcuts)",
-    body: "For ongoing MapMyWalk → Apple Health → LiftLedger, open Settings → Health sync. Copy your Firebase user id and the ingest URL into an Apple Shortcut, keep the ingest secret only in that Shortcut, and run it on a morning schedule.",
+    body: "To pull Apple Health workouts into LiftLedger, open Settings → Health sync. Copy your Firebase user id and the ingest URL into an Apple Shortcut, keep the ingest secret only in that Shortcut, and run it on a morning schedule. Any app that writes workouts to Health can feed this.",
   },
 ] as const;
