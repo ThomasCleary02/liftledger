@@ -30,6 +30,7 @@ import {
   BarChart3,
   Link2,
   Timer,
+  HeartPulse,
 } from "lucide-react";
 import { toast } from "../../../lib/toast";
 import { logger } from "../../../lib/logger";
@@ -531,6 +532,12 @@ export default function Settings() {
                 title="Import workouts"
                 subtitle="CSV, paste, or starters. Undo lives on the import screen."
                 href="/settings/import"
+              />
+              <SettingItem
+                icon={HeartPulse}
+                title="Health sync"
+                subtitle="Apple Shortcut setup — copy your user id and ingest URL"
+                href="/settings/health-sync"
               />
               <SettingItem
                 icon={Star}

@@ -32,6 +32,11 @@ export const TIPS = [
   {
     id: "mapmy-import",
     title: "MapMyFitness CSV",
-    body: "Settings → Import accepts a MapMyFitness workout CSV. Runs and walks stay separate. Re-importing the same file skips duplicates. Ongoing Apple Health sync uses Shortcuts — see the Health sync docs.",
+    body: "Settings → Import accepts a MapMyFitness workout CSV. Runs and walks stay separate. Re-importing the same file skips duplicates.",
+  },
+  {
+    id: "health-sync",
+    title: "Health sync (Shortcuts)",
+    body: "For ongoing MapMyWalk → Apple Health → LiftLedger, open Settings → Health sync. Copy your Firebase user id and the ingest URL into an Apple Shortcut, keep the ingest secret only in that Shortcut, and run it on a morning schedule.",
   },
 ] as const;

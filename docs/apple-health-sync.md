@@ -78,10 +78,14 @@ Code: [`functions/src/index.ts`](../functions/src/index.ts).
 
 ## Phase C — Apple Shortcut (manual then schedule)
 
+In the PWA: **Settings → Health sync** — why it exists, copy buttons for Firebase user id + ingest URL, and the Shortcut steps. (Ingest secret stays out of the app; use `.ingest-secret` on the deploy machine.)
+
+Also: **Settings → Sign-in** shows the same user id with Copy, plus a link to the tutorial.
+
 1. **Find Health Samples** → Workout; filter Running (add Walk/Hike as needed); last **2 days**.
 2. For each sample, collect start date, duration, distance, UUID (if available).
 3. Convert distance to **miles**, duration to **seconds**, date to local `YYYY-MM-DD`.
-4. Build JSON matching the body above (`userId` = your Firebase uid from Settings / Account or Firestore).
+4. Build JSON matching the body above (`userId` from Settings → Health sync).
 5. **Get Contents of URL** → POST to the Function URL with `X-Ingest-Secret`.
 6. Show notification from `imported` / `skippedDuplicates`.
 
