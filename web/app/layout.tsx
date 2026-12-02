@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "../providers/Auth";
 import { PreferencesProvider } from "../lib/hooks/usePreferences";
@@ -14,18 +14,26 @@ import { EmulatorBanner } from "../components/EmulatorBanner";
 import Script from "next/script";
 import { IOS_STARTUP_IMAGES } from "../lib/iosSplash";
 
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Self-hosted so Pi Docker builds do not need Google Fonts at build time.
+const plexSans = localFont({
+  src: [
+    { path: "../fonts/IBMPlexSans-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/IBMPlexSans-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/IBMPlexSans-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/IBMPlexSans-700.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   preload: true,
   variable: "--font-sans",
   fallback: ["system-ui", "Segoe UI", "sans-serif"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const plexMono = localFont({
+  src: [
+    { path: "../fonts/IBMPlexMono-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/IBMPlexMono-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/IBMPlexMono-700.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-mono",
   fallback: ["ui-monospace", "Menlo", "monospace"],
