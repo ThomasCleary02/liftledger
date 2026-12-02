@@ -38,6 +38,8 @@ export const ingestAppleHealthWorkouts = onRequest(
     region: "us-central1",
     secrets: [ingestSecret],
     maxInstances: 4,
+    // Shortcuts call this without Google auth; INGEST_SECRET is the gate.
+    invoker: "public",
   },
   async (req, res) => {
     cors(res);
